@@ -6,7 +6,7 @@ require (
 	github.com/golangci/plugin-module-register v0.1.2
 	github.com/kenyoni-software/go-multisplit v1.3.1
 	github.com/stretchr/testify v1.11.1
-	golang.org/x/tools v0.49.0
+	golang.org/x/tools v0.53.0
 )
 
 require (
