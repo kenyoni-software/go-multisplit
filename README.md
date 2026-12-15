@@ -303,12 +303,13 @@ You can integrate Go MultiSplit with [golangci-lint](https://golangci-lint.run/)
 The following configuration uses the `main` branch of golangci-lint, if another version is required, change it to an explicit version like `v2.0.0`.
 
 `.custom-gcl.yml`
+
 ```yaml
 version: main
 plugins:
   - module: "github.com/kenyoni-software/go-multisplit"
     import: "github.com/kenyoni-software/go-multisplit/golangci-plugin"
-    version: v1.3.1
+    version: v1.3.2
 ```
 
 Add MultiSplit to the `.golangci.yml` configuration:
