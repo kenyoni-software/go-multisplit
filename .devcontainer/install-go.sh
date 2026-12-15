@@ -2,7 +2,13 @@
 set -euo pipefail
 set -x
 
-GO_VERSION=$(go list -m -f '{{.GoVersion}}')
+# Parse the go directive directly so this works even when the installed Go
+# version is older than the one required by go.mod (e.g. GOTOOLCHAIN=local).
+GO_VERSION=$(awk '$1 == "go" { print $2; exit }' go.mod)
+if [[ -z "$GO_VERSION" ]]; then
+  echo "Could not determine Go version from go.mod" >&2
+  exit 1
+fi
 # Resolve latest patch version if only major.minor is specified
 if [[ "$GO_VERSION" =~ ^[0-9]+\.[0-9]+$ ]]; then
   GO_VERSION=$(
@@ -17,7 +23,14 @@ fi
 echo "Installing Go $GO_VERSION"
 go install "golang.org/dl/go${GO_VERSION}@latest"
 "go${GO_VERSION}" download
-sudo ln -sfn "$HOME/sdk/go${GO_VERSION}" /usr/local/go
+if [[ ! -x "$HOME/sdk/go${GO_VERSION}/bin/go" ]]; then
+  echo "Go ${GO_VERSION} was not downloaded to $HOME/sdk/go${GO_VERSION}" >&2
+  exit 1
+fi
+# The base image ships /usr/local/go as a directory, so ln alone would create
+# the symlink inside it instead of replacing it.
+sudo rm -rf /usr/local/go
+sudo ln -s "$HOME/sdk/go${GO_VERSION}" /usr/local/go
 export PATH="/usr/local/go/bin:$HOME/go/bin:$HOME/.local/bin:$PATH"
 go version
 
