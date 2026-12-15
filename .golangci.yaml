@@ -1,4 +1,4 @@
-# Last updated at golanci-lint v2.11.3
+# Last updated at golanci-lint v2.15.0
 version: "2"
 formatters:
   enable:
@@ -12,14 +12,24 @@ formatters:
         - localmodule
       custom-order: true
 linters:
+  exclusions:
+    rules:
+      # exclude test files
+      - path: '.*_test\.go$'
+        text: ".*"
+      # exported errors are self explanatory, no need to add comments
+      - linters:
+          - revive
+        text: "exported var Err.* should have comment"
   default: all
   disable:
     # duplicate of gocyclo
     - cyclop
-    # not required, covered by archcheck
+    # not required, covered by archvalidate
     - depguard
     # too many cases where we omit fields as we want default values
     - exhaustruct
+    - exhaustruct_v5
     # inits are required to setup global states
     - gochecknoinits
     # replaced by gomodguard_v2
@@ -30,29 +40,19 @@ linters:
     - nonamedreturns
     # gofumpt not supporting formatting tags
     - tagalign
-    # golangci-lint requires dashed tags
+    # using snake case for this project
     - tagliatelle
+    # also testing unexported functions
+    - testpackage
+    # unwrapped errors are fine for this project
+    - wrapcheck
     # outdated use wsl_v5
     - wsl
   settings:
     custom:
       multisplit:
         type: "module"
-        description: "Detects when multiple identifiers are declared, assigned or listed together and suggests splitting them for improved readability."
-        settings:
-          rules:
-            - assign
-            - const-decl-func
-            - const-decl-pkg
-            - func-params
-            - func-return-values
-            - short-var-decl
-            - struct-fields
-            - type-params
-            - var-decl-func
-            - var-decl-pkg
-            - var-decl-init-func
-            - var-decl-init-pkg
+        description: "Detects when multiple identifiers are declared, assigned or listed together and suggests splitting them into multiple lines for improved readability."
     funlen:
       lines: 80
     gocognit:
@@ -63,15 +63,21 @@ linters:
       replace-local: true
     lll:
       line-length: 160
+    mnd:
+      ignored-numbers:
+        - "0"
+        - "1"
+        - "0.0"
+        - "1.0"
     revive:
       enable-all-rules: true
       rules:
+        # covered by goconst and mnd
         - name: add-constant
-          exclude: [""]
-          arguments:
-            - allow-strs: '""," ","\n","\t"'
-              allow-ints: "0,1"
-              allow-floats: "0.0,1.0"
+          disabled: true
+        # covered by forcetypeassert
+        - name: unchecked-type-assertion
+          disabled: true
         # covered by gocognit
         - name: cognitive-complexity
           disabled: true
@@ -81,8 +87,15 @@ linters:
         # covered by funlen
         - name: function-length
           disabled: true
+        # covered by lll
         - name: line-length-limit
-          arguments: [160]
+          disabled: true
+        # covered by errcheck
+        - name: unhandled-error
+          disabled: true
+        # package documentation is not required for this project.
+        - name: package-comments
+          disabled: true
         # everything starting with underscore is considered as intentionally unused, but may have a name to improve readability
         - name: unused-parameter
           arguments:
@@ -90,6 +103,13 @@ linters:
         # unused-receiver are fine and avoid using the receiver name as a variable name
         - name: unused-receiver
           disabled: true
+    varnamelen:
+      ignore-names:
+        - "ctx"
+        - "db"
+        - "err"
+        - "fn"
+        - "ok"
     wsl_v5:
       # most is disabled because the developer can be trusted enough to group the code properly
       disable:
