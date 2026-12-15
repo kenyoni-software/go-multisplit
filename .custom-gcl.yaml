@@ -1,5 +1,5 @@
 version: main
 plugins:
-  - module: "github.com/kenyoni-software/go-multisplit"
+  - module: "github.com/kenyoni-software/go-multisplit/golangci-plugin"
     import: "github.com/kenyoni-software/go-multisplit/golangci-plugin"
     version: latest

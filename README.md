@@ -307,7 +307,7 @@ The following configuration uses the `main` branch of golangci-lint, if another 
 ```yaml
 version: main
 plugins:
-  - module: "github.com/kenyoni-software/go-multisplit"
+  - module: "github.com/kenyoni-software/go-multisplit/golangci-plugin"
     import: "github.com/kenyoni-software/go-multisplit/golangci-plugin"
     version: v1.3.2
 ```
